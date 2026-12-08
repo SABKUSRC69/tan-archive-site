@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>TAN ARCHIVE</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+  <link rel="shortcut icon" href="./favicon.ico" />
+  <script type="module" crossorigin src="./assets/main-5RYESwkx.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-BNAT2K3p.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <canvas id="webgl-canvas" class="webgl-canvas" aria-hidden="true"></canvas>
+
+  <header id="site-header" class="site-header is-light">
+    <div class="header-inner">
+      <a class="wordmark-link" href="#scene-hero" data-nav-type="section" data-nav-selector="#scene-hero">
+        TAN ARCHIVE
+      </a>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="#scene-works" class="header-nav-link" data-nav-type="showcase" data-showcase-target="books">Books</a>
+        <a href="#scene-works" class="header-nav-link" data-nav-type="showcase" data-showcase-target="manga">Manga</a>
+        <a href="#category-room" class="header-nav-link" data-open-room="manhwa">Manhwa</a>
+        <a href="#scene-works" class="header-nav-link" data-nav-type="showcase" data-showcase-target="anime">Anime</a>
+        <a href="#scene-works" class="header-nav-link" data-nav-type="showcase" data-showcase-target="character">Character</a>
+      </nav>
+
+      <button
+        id="index-trigger"
+        class="index-pill"
+        type="button"
+        aria-expanded="false"
+        aria-controls="index-overlay"
+      >
+        Index
+      </button>
+    </div>
+  </header>
+
+  <!-- Full-screen Index overlay (Desktop + Mobile navigation) -->
+  <div
+    id="index-overlay"
+    class="index-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="index-overlay-title"
+    hidden
+  >
+    <div class="index-overlay-inner">
+      <div class="index-overlay-top">
+        <span id="index-overlay-title" class="index-overlay-title">TAN ARCHIVE / INDEX</span>
+        <button id="index-close" class="index-pill index-pill--dark" type="button" aria-label="Close index menu">
+          Close [Esc]
+        </button>
+      </div>
+
+      <nav class="index-overlay-nav" aria-label="Archive index">
+        <ul id="index-overlay-list" class="index-overlay-list"></ul>
+      </nav>
+
+      <div class="index-overlay-foot">
+        <span id="index-overlay-foot-left">VOL.01 / 2026</span>
+        <span>© 2026 TAN ARCHIVE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Browser Sheet (position: fixed, outside document scroll flow) -->
+  <div
+    id="category-sheet"
+    class="category-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="category-sheet-title"
+    hidden
+  >
+    <div class="category-sheet-backdrop" data-sheet-close></div>
+    <div class="category-sheet-panel">
+      <div class="category-sheet-handle" aria-hidden="true"><span></span></div>
+      <div class="category-sheet-header">
+        <div class="category-sheet-head-left">
+          <button id="category-sheet-back" type="button" class="sheet-back-btn" hidden></button>
+          <h2 id="category-sheet-title" class="category-sheet-title" tabindex="-1"></h2>
+        </div>
+        <button id="category-sheet-close" type="button" class="sheet-close-btn" aria-label="Close category list">
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+      <p id="category-sheet-count" class="category-sheet-count"></p>
+      <div id="category-sheet-search-wrap" class="category-sheet-search" role="search" hidden>
+        <div class="sheet-search-field">
+          <label class="sr-only" for="category-sheet-search-input">Search titles in category</label>
+          <input
+            id="category-sheet-search-input"
+            class="sheet-search-input"
+            type="search"
+            placeholder="Search titles"
+            autocomplete="off"
+            enterkeyhint="search"
+          />
+          <button
+            id="category-sheet-search-clear"
+            class="sheet-search-clear"
+            type="button"
+            aria-label="Clear search"
+            hidden
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <p id="category-sheet-search-status" class="sheet-search-status" role="status" aria-live="polite"></p>
+      </div>
+      <div id="category-sheet-body" class="category-sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- Full-screen Category Room overlay (MANGA / MANHWA, outside main scroll flow) -->
+  <div
+    id="category-room"
+    class="category-room"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="category-room-title"
+    hidden
+  >
+    <div class="category-room-inner">
+      <div class="category-room-top">
+        <div class="category-room-top-row">
+          <div class="category-room-top-left">
+            <button
+              id="category-room-back"
+              type="button"
+              class="category-room-back"
+              hidden
+            >
+              ← Back to Categories
+            </button>
+            <div class="category-room-heading-group">
+              <h2 id="category-room-title" class="category-room-title" tabindex="-1">CATEGORIES</h2>
+              <span id="category-room-count" class="category-room-count"></span>
+            </div>
+            <div
+              id="category-room-switcher"
+              class="category-room-switcher"
+              role="tablist"
+              aria-label="Library categories"
+              hidden
+            >
+              <button type="button" role="tab" aria-selected="false" class="room-switch-btn" data-switch-room="books">BOOKS 15</button>
+              <button type="button" role="tab" aria-selected="false" class="room-switch-btn" data-switch-room="manga">MANGA 2</button>
+              <button type="button" role="tab" aria-selected="false" class="room-switch-btn" data-switch-room="manhwa">MANHWA 46</button>
+              <button type="button" role="tab" aria-selected="false" class="room-switch-btn" data-switch-room="anime">ANIME 21</button>
+              <button type="button" role="tab" aria-selected="false" class="room-switch-btn" data-switch-room="characters">CHARACTERS 1</button>
+            </div>
+          </div>
+          <button
+            id="category-room-close"
+            type="button"
+            class="index-pill index-pill--dark"
+            aria-label="Close room"
+          >
+            Close [Esc]
+          </button>
+        </div>
+
+        <div id="category-room-search-wrap" class="category-room-search" role="search" hidden>
+          <div class="room-search-field">
+            <label class="sr-only" for="category-room-search-input">Search MANHWA titles</label>
+            <input
+              id="category-room-search-input"
+              class="room-search-input"
+              type="search"
+              placeholder="Search titles"
+              autocomplete="off"
+              enterkeyhint="search"
+            />
+            <button
+              id="category-room-search-clear"
+              class="room-search-clear"
+              type="button"
+              aria-label="Clear search"
+              hidden
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+          <span id="category-room-search-status" class="room-search-status">46 / 46</span>
+        </div>
+      </div>
+      <div id="category-room-body" class="category-room-body"></div>
+    </div>
+  </div>
+
+  <!-- Fixed Live Section Rail (Desktop >= 1024px, replaces static INDEX - 00 & INDEX - 06 / END) -->
+  <nav id="site-section-rail" class="site-section-rail is-light" aria-label="Section progress navigation">
+    <button
+      id="rail-active-btn"
+      class="rail-active-btn"
+      type="button"
+      data-rail-jump="0"
+      aria-label="Current section: 00 TOP"
+    >
+      <span class="rail-roll-window" aria-hidden="true">
+        <span id="rail-roll-track" class="rail-roll-track">
+          <span class="rail-roll-item">00 TOP</span>
+          <span class="rail-roll-item">01 COLLECTION</span>
+          <span class="rail-roll-item">02 PHASE 1</span>
+          <span class="rail-roll-item">03 PHASE 2</span>
+          <span class="rail-roll-item">04 END</span>
+        </span>
+      </span>
+    </button>
+
+    <span class="rail-divider" aria-hidden="true"></span>
+
+    <div class="rail-ticks-nav" role="group" aria-label="Jump to section">
+      <button type="button" class="rail-tick-btn" data-rail-section="0" data-nav-type="section" data-nav-selector="#scene-hero" aria-label="00 TOP" aria-current="true">
+        <span class="rail-tick-bar" aria-hidden="true"></span>
+        <span class="rail-tick-tip" aria-hidden="true">00 TOP</span>
+      </button>
+      <button type="button" class="rail-tick-btn" data-rail-section="1" data-nav-type="section" data-nav-selector="#scene-collection" aria-label="01 COLLECTION" aria-current="false">
+        <span class="rail-tick-bar" aria-hidden="true"></span>
+        <span class="rail-tick-tip" aria-hidden="true">01 COLLECTION</span>
+      </button>
+      <button type="button" class="rail-tick-btn" data-rail-section="2" data-nav-type="showcase" data-showcase-target="manga" aria-label="02 PHASE 1" aria-current="false">
+        <span class="rail-tick-bar" aria-hidden="true"></span>
+        <span class="rail-tick-tip" aria-hidden="true">02 PHASE 1</span>
+      </button>
+      <button type="button" class="rail-tick-btn" data-rail-section="3" data-nav-type="showcase" data-showcase-target="anime" aria-label="03 PHASE 2" aria-current="false">
+        <span class="rail-tick-bar" aria-hidden="true"></span>
+        <span class="rail-tick-tip" aria-hidden="true">03 PHASE 2</span>
+      </button>
+      <button type="button" class="rail-tick-btn" data-rail-section="4" data-nav-type="section" data-nav-selector="#scene-mark" aria-label="04 END" aria-current="false">
+        <span class="rail-tick-bar" aria-hidden="true"></span>
+        <span class="rail-tick-tip" aria-hidden="true">04 END</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Right-edge scroll marker (Desktop >= 1024px, thin vertical track + moving dot — D6) -->
+  <div id="page-scroll-marker" class="page-scroll-marker is-light" aria-hidden="true">
+    <span class="scroll-marker-track">
+      <span id="page-scroll-dot" class="scroll-marker-dot"></span>
+    </span>
+  </div>
+
+  <main id="main-content" class="site-main">
+    <!-- SCENE 1: HERO -->
+    <section id="scene-hero" class="scene scene-hero" aria-label="Hero">
+      <!-- Subtle analog film grain overlay (static in reduced motion) -->
+      <div class="hero-grain" aria-hidden="true"></div>
+
+      <!-- Opening sequence counter overlay (first load per session only, <= 2.5s, skippable) -->
+      <div id="hero-intro-loader" class="hero-intro-loader" aria-hidden="true" hidden>
+        <span id="hero-intro-counter" class="hero-intro-counter">000</span>
+        <span class="hero-intro-sub">TAN ARCHIVE // LOADING</span>
+      </div>
+
+      <!-- 4 corner + marks & delicate architectural guide lines -->
+      <div class="hero-micro-frame" aria-hidden="true">
+        <span class="hero-corner-plus tl">+</span>
+        <span class="hero-corner-plus tr">+</span>
+        <span class="hero-corner-plus bl">+</span>
+        <span class="hero-corner-plus br">+</span>
+        <span class="hero-guide-line hero-guide-line--bottom"></span>
+        <span class="hero-guide-line hero-guide-line--right"></span>
+        <span class="hero-corner-label hero-label-vol">VOL.01 / 2026</span>
+        <p id="hero-sub-copy" class="hero-sub-copy">
+          <span>Stories I keep</span>
+          <span>coming back to</span>
+        </p>
+        <span class="hero-corner-label hero-label-cats">BOOKS · MANGA · MANHWA · ANIME</span>
+      </div>
+
+      <!-- Giant ARCHIVE outline rendered as crisp vector SVG so intro can draw stroke on -->
+      <div id="hero-bg-word-wrap" class="hero-bg-word-wrap" aria-hidden="true">
+        <svg class="hero-archive-svg" viewBox="0 0 1040 205" preserveAspectRatio="xMinYMin meet">
+          <text
+            id="hero-archive-stroke"
+            class="hero-archive-text"
+            x="4"
+            y="168"
+          >ARCHIVE</text>
+        </svg>
+      </div>
+
+      <!-- Double outline ring (outer + thinner perspective-offset inner ring) + crosshair guide (D6) -->
+      <svg id="hero-ring-guide" class="hero-ring-guide" viewBox="0 0 800 800" aria-hidden="true">
+        <circle class="hero-ring-path" cx="400" cy="400" r="248" fill="none" stroke="currentColor" stroke-width="1.15" />
+        <circle class="hero-ring-path-inner" cx="414" cy="390" r="218" fill="none" stroke="currentColor" stroke-width="0.72" opacity="0.72" />
+        <line class="hero-ring-line" x1="400" y1="76" x2="400" y2="724" stroke="currentColor" stroke-width="0.75" opacity="0.55" />
+        <line class="hero-ring-line" x1="76" y1="400" x2="724" y2="400" stroke="currentColor" stroke-width="0.75" opacity="0.55" />
+        <path class="hero-ring-ticks" d="M394 152 H406 M394 648 H406 M152 394 V406 M648 394 V406" fill="none" stroke="currentColor" stroke-width="1" />
+      </svg>
+
+      <!-- Static ribbon fallback (shown only on reduced-motion or WebGL fallback) -->
+      <div class="hero-ribbon-fallback" aria-hidden="true">
+        <svg viewBox="0 0 360 520" class="hero-ribbon-svg">
+          <defs>
+            <linearGradient id="prismRibbonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38e8ff" stop-opacity="0.92" />
+              <stop offset="22%" stop-color="#5b7cff" stop-opacity="0.90" />
+              <stop offset="44%" stop-color="#c95bff" stop-opacity="0.92" />
+              <stop offset="66%" stop-color="#ff6b9d" stop-opacity="0.90" />
+              <stop offset="84%" stop-color="#ffbe55" stop-opacity="0.90" />
+              <stop offset="100%" stop-color="#3df5b0" stop-opacity="0.94" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M210 46 C268 128, 120 226, 174 338 C206 404, 240 444, 168 486 C132 456, 118 402, 134 342 C164 232, 266 144, 172 64 Z"
+            fill="url(#prismRibbonGrad)"
+            stroke="#111111"
+            stroke-opacity="0.18"
+            stroke-width="1.5"
+          />
+        </svg>
+        <div class="hero-shadow-fallback"></div>
+      </div>
+
+      <!-- Right tagline highlight boxes (default / hero) -->
+      <div class="hero-tagline-wrap">
+        <h1 class="sr-only">TAN ARCHIVE</h1>
+        <p id="hero-tagline" class="hero-tagline" lang="ja"></p>
+      </div>
+
+      <!-- ===== HERO VARIANT A: PRISM STAGE (?hero=a) ===== -->
+      <div class="hx-layer hx-a" aria-hidden="true">
+        <div class="hx-a-glow"></div>
+        <div class="hx-a-wordmark" id="hx-a-wordmark">
+          <span class="hx-a-word-line">TAN</span>
+          <span class="hx-a-word-line">ARCHIVE</span>
+        </div>
+        <div class="hx-a-copy">
+          <p class="hx-a-jp" lang="ja">何度でも 戻りたくなる物語。</p>
+          <p class="hx-a-th" lang="th">คลังเรื่องราวที่หยิบกลับมาอ่านและดูซ้ำเสมอ</p>
+          <p class="hx-a-en">Stories I keep coming back to</p>
+        </div>
+      </div>
+
+      <!-- ===== HERO VARIANT B: ANIME VIDEO WALL + INTO THE WALL (default / & ?tr=0) ===== -->
+      <div class="hx-layer hx-b" id="hx-b-root">
+        <div class="hx-b-wall-wrap" aria-hidden="true">
+          <div class="hx-b-wall hx-b-wall--video" id="hx-b-wall">
+            <div class="hx-b-col hx-b-col--v1">
+              <figure class="hx-b-card hx-b-vcard" data-wall-idx="0">
+                <video class="hx-b-video" muted playsinline loop preload="metadata" data-src="./anime/02-violet-evergarden.mp4" data-freeze-t="4.0"></video>
+              </figure>
+              <figure class="hx-b-card hx-b-vcard" data-wall-idx="1">
+                <video class="hx-b-video" muted playsinline loop preload="metadata" data-src="./anime/03-oshi-no-ko.mp4" data-freeze-t="3.0"></video>
+              </figure>
+            </div>
+            <div class="hx-b-col hx-b-col--v2">
+              <figure class="hx-b-card hx-b-vcard" data-wall-idx="2">
+                <video class="hx-b-video" muted playsinline loop preload="metadata" data-src="./anime/04-cosmic-princess-kaguya.mp4" data-freeze-t="5.0"></video>
+              </figure>
+              <figure class="hx-b-card hx-b-vcard hx-b-vcard--focus" data-wall-idx="3" data-wall-focus="1">
+                <video class="hx-b-video" muted playsinline loop preload="metadata" data-src="./anime/01-kimi-no-nawa.mp4" data-freeze-t="2.0"></video>
+              </figure>
+              <figure class="hx-b-card hx-b-vcard" data-wall-idx="4">
+                <video class="hx-b-video" muted playsinline loop preload="metadata" data-src="./anime/05-the-tunnel-to-summer.mp4" data-freeze-t="2.5"></video>
+              </figure>
+            </div>
+          </div>
+          <div class="hx-b-wall-scrim" id="hx-b-wall-scrim"></div>
+        </div>
+        <canvas class="hx-shatter-canvas" id="hx-shatter-canvas" aria-hidden="true"></canvas>
+        <div class="hx-b-stage" id="hx-b-stage">
+          <span class="hx-b-kicker">VOL.01 / 2026 · PERSONAL ARCHIVE</span>
+          <p class="hx-b-wordmark" aria-hidden="true">TAN<br />ARCHIVE</p>
+          <p class="hx-b-jp" lang="ja">何度でも 戻りたくなる物語。</p>
+          <p class="hx-b-th" lang="th">คลังหนังสือ มังงะ มังฮวา และอนิเมะที่กลับไปซ้ำได้เสมอ</p>
+          <p class="hx-b-en">Stories I keep coming back to</p>
+          <div class="hx-b-actions">
+            <a class="hx-b-cta" href="#scene-collection" data-nav-type="section" data-nav-selector="#scene-collection">
+              <span lang="th">เริ่มเข้าชม</span>
+              <span class="hx-b-cta-arrow" aria-hidden="true">↓</span>
+            </a>
+            <span class="hx-b-cats">BOOKS · MANGA · MANHWA · ANIME</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== HERO VARIANT C: WORD WINDOW (?hero=c) ===== -->
+      <div class="hx-layer hx-c">
+        <div class="hx-c-frame">
+          <span class="hx-c-kicker">VOL.01 / 2026 · CURATED WINDOW</span>
+          <div class="hx-c-window" id="hx-c-window" aria-hidden="true">
+            <span class="hx-c-word hx-c-word--back" id="hx-c-word-back">TAN ARCHIVE</span>
+            <span class="hx-c-word hx-c-word--front" id="hx-c-word-front">TAN ARCHIVE</span>
+            <span class="hx-c-word hx-c-word--stroke">TAN ARCHIVE</span>
+          </div>
+          <div class="hx-c-meta">
+            <p class="hx-c-jp" lang="ja">何度でも 戻りたくなる物語。</p>
+            <p class="hx-c-th" lang="th">เรื่องราวที่กลับมาเปิดดูซ้ำได้เสมอ</p>
+            <p class="hx-c-en">Stories I keep coming back to · BOOKS · MANGA · MANHWA · ANIME</p>
+          </div>
+        </div>
+      </div>
+
+      <a class="hero-scroll-hint" href="#scene-collection" data-nav-type="section" data-nav-selector="#scene-collection">
+        <span class="scroll-hint-line" aria-hidden="true"></span>
+        <span>Scroll</span>
+      </a>
+
+      <!-- Hero scroll progress indicator 00 / 04 -->
+      <div class="hero-scroll-progress" aria-hidden="true">
+        <span id="hero-progress-label" class="hero-progress-label">00 / 04</span>
+        <span class="hero-progress-track">
+          <span id="hero-progress-fill" class="hero-progress-fill"></span>
+        </span>
+      </div>
+    </section>
+
+    <!-- SCENE 2: DIVE TRANSITION -->
+    <section id="scene-dive" class="scene scene-dive" aria-label="Transition">
+      <div class="dive-fallback-band" aria-hidden="true">
+        <span class="dive-fallback-label">ARCHIVE → COLLECTION</span>
+      </div>
+    </section>
+
+    <!-- SCENE 3: GIANT WORD (COLLECTION) -->
+    <section id="scene-collection" class="scene scene-collection grid-backdrop" aria-label="Collection">
+      <div class="grid-crosshairs" aria-hidden="true"></div>
+      <div class="collection-fallback" aria-hidden="true">
+        <span class="collection-fallback-word">COLLECTION</span>
+        <span class="collection-fallback-word collection-fallback-word--outline">COLLECTION</span>
+      </div>
+      <div class="collection-caption">
+        <span class="mono-kicker">01 — 04 / CURATED ARCHIVE</span>
+      </div>
+    </section>
+
+    <!-- SCENE 4: TWO-PHASE SHOWCASE (PHASE 1 MANGA/BOOKS -> PHASE CUT -> PHASE 2 ANIME + VIOLET LAYER) -->
+    <section id="scene-works" class="scene scene-works scene-works--showcase grid-backdrop" aria-label="Showcase" data-phase="1">
+      <div class="grid-crosshairs" aria-hidden="true"></div>
+
+      <div id="showcase-stage" class="showcase-stage" data-phase="1">
+        <!-- PHASE 1: MANGA & BOOKS (5 cover sheets, whole sheet moves, inner cover static) -->
+        <div id="showcase-phase1" class="showcase-phase showcase-phase1" aria-label="Phase 1: Manga and Books">
+          <div class="showcase-phase-head">
+            <span class="showcase-phase-kicker">PHASE 01 — MANGA &amp; BOOKS</span>
+            <span id="showcase-phase1-counter" class="showcase-phase-counter">01 / 05</span>
+          </div>
+          <div class="showcase-phase1-viewport">
+            <div id="showcase-phase1-track" class="showcase-phase1-track"></div>
+          </div>
+        </div>
+
+        <!-- PHASE CUT: FULL-VIEWPORT TRANSITION -->
+        <div id="showcase-cut" class="showcase-cut" aria-hidden="true" hidden>
+          <div id="showcase-cut-curtain" class="showcase-cut-curtain">
+            <span class="showcase-cut-kicker">PHASE 01 → PHASE 02</span>
+            <span class="showcase-cut-title">ANIME</span>
+          </div>
+        </div>
+
+        <!-- PHASE 2: 5 LOCAL ANIME CLIPS (16:9 SCREEN) + SAME-CLIP FADED BACKDROP -->
+        <div id="showcase-phase2" class="showcase-phase showcase-phase2" aria-label="Phase 2: Anime" hidden>
+          <div id="showcase-p2-bg" class="showcase-p2-bg" aria-hidden="true">
+            <canvas id="showcase-p2-bg-canvas" class="showcase-p2-bg-canvas" width="192" height="108"></canvas>
+            <div class="showcase-p2-bg-scrim"></div>
+          </div>
+
+          <div id="showcase-phase2-clip" class="showcase-phase2-clip">
+            <div id="showcase-phase2-clip-inner" class="showcase-phase2-clip-inner">
+              <div class="showcase-phase2-stage">
+                <div class="showcase-phase-head">
+                  <span class="showcase-phase-kicker">PHASE 02 — ANIME</span>
+                  <span id="showcase-phase2-counter" class="showcase-phase-counter">01 / 05</span>
+                </div>
+                <div id="showcase-phase2-panels" class="showcase-phase2-panels"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW ALL -> OPENS LIBRARY (immediately after Phase 2, no standalone Character scene) -->
+    <section id="scene-showcase-cta" class="scene scene-showcase-cta grid-backdrop" aria-label="Full archive library">
+      <div class="grid-crosshairs" aria-hidden="true"></div>
+      <div class="showcase-cta-inner">
+        <span class="showcase-cta-kicker">LIBRARY // FULL ARCHIVE</span>
+        <h2 class="showcase-cta-title">Explore the full collection</h2>
+        <p class="showcase-cta-sub">Books 15 · Manga 2 · Manhwa 46 · Anime 21 · Characters 1</p>
+        <button
+          id="showcase-view-all-btn"
+          type="button"
+          class="showcase-view-all-btn"
+          aria-haspopup="dialog"
+          aria-controls="category-room"
+        >
+          <span>View all →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCENE 6: UNIFIED PINNED ENDING (OPTION A: 3D T -> FIRST LETTER OF TAN ARCHIVE -> FOOTER) -->
+    <section id="scene-mark" class="scene scene-ending" aria-label="Archive ending">
+      <div id="ending-grid-layer" class="ending-grid-layer" aria-hidden="true">
+        <div class="ending-grid-lines"></div>
+        <div class="grid-crosshairs"></div>
+      </div>
+
+      <footer id="scene-footer" class="scene-footer">
+        <div id="ending-corner-bar" class="ending-corner-bar" aria-hidden="true">
+          <span class="ending-corner-label">VOL.01 / 2026</span>
+        </div>
+
+        <div class="footer-blueprint-stage">
+          <!-- Desktop single-line wordmark (~95% viewport width) -->
+          <svg
+            id="footer-wordmark-svg"
+            class="footer-wordmark-svg footer-wordmark-svg--desktop"
+            viewBox="0 0 1440 300"
+            role="img"
+            aria-label="TAN ARCHIVE"
+          >
+            <defs>
+              <clipPath id="footer-t-clip-desktop">
+                <path d="M8 78 H128 V105 H82.1 V222 H53.9 V105 H8 Z" />
+              </clipPath>
+              <linearGradient id="footer-wordmark-grad-desktop" gradientUnits="userSpaceOnUse" x1="0" y1="78" x2="0" y2="222">
+                <stop offset="0%" stop-color="#c8e2fa" />
+                <stop offset="52%" stop-color="#e6f2ff" />
+                <stop offset="100%" stop-color="#ffffff" />
+              </linearGradient>
+              <linearGradient id="footer-t-glint-grad" x1="0%" y1="0%" x2="100%" y2="30%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+                <stop offset="42%" stop-color="#ffffff" stop-opacity="0.18" />
+                <stop offset="50%" stop-color="#ffffff" stop-opacity="0.95" />
+                <stop offset="58%" stop-color="#ffffff" stop-opacity="0.18" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+
+            <!-- Construction lines in cyan-blue on navy growing from T (D9) -->
+            <g id="ending-guides-desktop" class="ending-guides" fill="none" stroke="rgba(104, 190, 255, 0.56)" stroke-width="1">
+              <!-- Horizontal cap line & baseline growing rightward from T -->
+              <line class="guide-h guide-h-cap" x1="128" y1="78" x2="1434" y2="78" />
+              <line class="guide-h guide-h-base" x1="68" y1="222" x2="1434" y2="222" />
+              <!-- Subtle outer top/bottom architectural rails -->
+              <line class="guide-h guide-h-aux" x1="8" y1="42" x2="1434" y2="42" stroke="rgba(104, 190, 255, 0.28)" />
+              <line class="guide-h guide-h-aux" x1="8" y1="258" x2="1434" y2="258" stroke="rgba(104, 190, 255, 0.28)" />
+
+              <!-- Verticals dropping at each letter edge -->
+              <line class="guide-v" x1="8" y1="30" x2="8" y2="270" />
+              <line class="guide-v" x1="128" y1="30" x2="128" y2="270" />
+              <line class="guide-v" x1="284" y1="30" x2="284" y2="270" />
+              <line class="guide-v" x1="488" y1="30" x2="488" y2="270" />
+              <line class="guide-v" x1="638" y1="30" x2="638" y2="270" />
+              <line class="guide-v" x1="776" y1="30" x2="776" y2="270" />
+              <line class="guide-v" x1="930" y1="30" x2="930" y2="270" />
+              <line class="guide-v" x1="1084" y1="30" x2="1084" y2="270" />
+              <line class="guide-v" x1="1158" y1="30" x2="1158" y2="270" />
+              <line class="guide-v" x1="1312" y1="30" x2="1312" y2="270" />
+              <line class="guide-v" x1="1432" y1="30" x2="1432" y2="270" />
+
+              <!-- One geometric circle guide aligned to C -->
+              <circle id="guide-circle-desktop" class="guide-circle" cx="850" cy="150" r="82" />
+            </g>
+
+            <!-- First letter T (exact geometric glyph matching 3D T proportions & light-blue -> white gradient) -->
+            <path
+              id="footer-glyph-T"
+              class="footer-glyph-T"
+              d="M8 78 H128 V105 H82.1 V222 H53.9 V105 H8 Z"
+              fill="url(#footer-wordmark-grad-desktop)"
+            />
+
+            <!-- Single soft glint sweep across T at 32%-42% -->
+            <g clip-path="url(#footer-t-clip-desktop)" aria-hidden="true">
+              <rect
+                id="footer-t-glint-desktop"
+                class="footer-t-glint"
+                x="-120"
+                y="60"
+                width="96"
+                height="180"
+                fill="url(#footer-t-glint-grad)"
+                transform="skewX(-22)"
+                opacity="0"
+              />
+            </g>
+
+            <!-- Outlined remaining letters A N  A R C H I V E (drawn left -> right during 40%-75%) -->
+            <g class="wf-outlines-desktop">
+              <text class="wf-letter-outline" data-letter-idx="0" x="138" y="222">A</text>
+              <text class="wf-letter-outline" data-letter-idx="1" x="284" y="222">N</text>
+              <text class="wf-letter-outline" data-letter-idx="2" x="488" y="222">A</text>
+              <text class="wf-letter-outline" data-letter-idx="3" x="638" y="222">R</text>
+              <text class="wf-letter-outline" data-letter-idx="4" x="776" y="222">C</text>
+              <text class="wf-letter-outline" data-letter-idx="5" x="930" y="222">H</text>
+              <text class="wf-letter-outline" data-letter-idx="6" x="1084" y="222">I</text>
+              <text class="wf-letter-outline" data-letter-idx="7" x="1158" y="222">V</text>
+              <text class="wf-letter-outline" data-letter-idx="8" x="1312" y="222">E</text>
+            </g>
+
+            <!-- Solid white filled remaining letters A N  A R C H I V E (revealed left -> right during 75%-90%) -->
+            <g class="wf-fills-desktop">
+              <text class="wf-letter-fill" data-letter-idx="0" x="138" y="222">A</text>
+              <text class="wf-letter-fill" data-letter-idx="1" x="284" y="222">N</text>
+              <text class="wf-letter-fill" data-letter-idx="2" x="488" y="222">A</text>
+              <text class="wf-letter-fill" data-letter-idx="3" x="638" y="222">R</text>
+              <text class="wf-letter-fill" data-letter-idx="4" x="776" y="222">C</text>
+              <text class="wf-letter-fill" data-letter-idx="5" x="930" y="222">H</text>
+              <text class="wf-letter-fill" data-letter-idx="6" x="1084" y="222">I</text>
+              <text class="wf-letter-fill" data-letter-idx="7" x="1158" y="222">V</text>
+              <text class="wf-letter-fill" data-letter-idx="8" x="1312" y="222">E</text>
+            </g>
+          </svg>
+
+          <!-- Mobile two-line wordmark (TAN / ARCHIVE, <= 768px) -->
+          <svg
+            id="footer-wordmark-svg-mobile"
+            class="footer-wordmark-svg footer-wordmark-svg--mobile"
+            viewBox="0 0 390 232"
+            role="img"
+            aria-label="TAN ARCHIVE"
+          >
+            <defs>
+              <clipPath id="footer-t-clip-mobile">
+                <path d="M16 28 H78 V42.25 H54.285 V104 H39.715 V42.25 H16 Z" />
+              </clipPath>
+              <linearGradient id="footer-wordmark-grad-mobile" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#c8e2fa" />
+                <stop offset="52%" stop-color="#e6f2ff" />
+                <stop offset="100%" stop-color="#ffffff" />
+              </linearGradient>
+            </defs>
+
+            <g id="ending-guides-mobile" class="ending-guides" fill="none" stroke="rgba(104, 190, 255, 0.54)" stroke-width="1">
+              <line class="guide-h guide-h-cap" x1="78" y1="28" x2="374" y2="28" />
+              <line class="guide-h guide-h-base" x1="47" y1="104" x2="374" y2="104" />
+              <line class="guide-h guide-h-cap" x1="16" y1="146" x2="374" y2="146" />
+              <line class="guide-h guide-h-base" x1="16" y1="208" x2="374" y2="208" />
+
+              <line class="guide-v" x1="16" y1="16" x2="16" y2="220" />
+              <line class="guide-v" x1="78" y1="16" x2="78" y2="116" />
+              <line class="guide-v" x1="162" y1="16" x2="162" y2="116" />
+              <line class="guide-v" x1="128" y1="134" x2="128" y2="220" />
+              <line class="guide-v" x1="186" y1="134" x2="186" y2="220" />
+              <line class="guide-v" x1="374" y1="16" x2="374" y2="220" />
+
+              <circle id="guide-circle-mobile" class="guide-circle" cx="157" cy="177" r="36" />
+            </g>
+
+            <path
+              id="footer-glyph-T-mobile"
+              class="footer-glyph-T"
+              d="M16 28 H78 V42.25 H54.285 V104 H39.715 V42.25 H16 Z"
+              fill="url(#footer-wordmark-grad-mobile)"
+            />
+
+            <g clip-path="url(#footer-t-clip-mobile)" aria-hidden="true">
+              <rect
+                id="footer-t-glint-mobile"
+                class="footer-t-glint"
+                x="-60"
+                y="18"
+                width="54"
+                height="96"
+                fill="url(#footer-t-glint-grad)"
+                transform="skewX(-22)"
+                opacity="0"
+              />
+            </g>
+
+            <g class="wf-outlines-mobile">
+              <text class="wf-letter-outline wf-letter-mobile-l1" data-letter-idx="0" x="84" y="104">A</text>
+              <text class="wf-letter-outline wf-letter-mobile-l1" data-letter-idx="1" x="162" y="104">N</text>
+              <text class="wf-letter-outline wf-letter-mobile-l2" data-letter-idx="2" x="16" y="208">A</text>
+              <text class="wf-letter-outline wf-letter-mobile-l2" data-letter-idx="3" x="74" y="208">R</text>
+              <text class="wf-letter-outline wf-letter-mobile-l2" data-letter-idx="4" x="128" y="208">C</text>
+              <text class="wf-letter-outline wf-letter-mobile-l2" data-letter-idx="5" x="186" y="208">H</text>
+              <text class="wf-letter-outline wf-letter-mobile-l2" data-letter-idx="6" x="246" y="208">I</text>
+              <text class="wf-letter-outline wf-letter-mobile-l2" data-letter-idx="7" x="272" y="208">V</text>
+              <text class="wf-letter-outline wf-letter-mobile-l2" data-letter-idx="8" x="328" y="208">E</text>
+            </g>
+
+            <g class="wf-fills-mobile">
+              <text class="wf-letter-fill wf-letter-mobile-l1" data-letter-idx="0" x="84" y="104">A</text>
+              <text class="wf-letter-fill wf-letter-mobile-l1" data-letter-idx="1" x="162" y="104">N</text>
+              <text class="wf-letter-fill wf-letter-mobile-l2" data-letter-idx="2" x="16" y="208">A</text>
+              <text class="wf-letter-fill wf-letter-mobile-l2" data-letter-idx="3" x="74" y="208">R</text>
+              <text class="wf-letter-fill wf-letter-mobile-l2" data-letter-idx="4" x="128" y="208">C</text>
+              <text class="wf-letter-fill wf-letter-mobile-l2" data-letter-idx="5" x="186" y="208">H</text>
+              <text class="wf-letter-fill wf-letter-mobile-l2" data-letter-idx="6" x="246" y="208">I</text>
+              <text class="wf-letter-fill wf-letter-mobile-l2" data-letter-idx="7" x="272" y="208">V</text>
+              <text class="wf-letter-fill wf-letter-mobile-l2" data-letter-idx="8" x="328" y="208">E</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="footer-bottom-row" class="footer-bottom">
+          <nav id="footer-nav-columns" class="footer-columns" aria-label="Footer navigation"></nav>
+
+          <div class="footer-right">
+            <span id="footer-titles-count" class="footer-status">05 TITLES ARCHIVED</span>
+            <span id="footer-copyright" class="footer-copy">© 2026 TAN ARCHIVE · Personal archive</span>
+          </div>
+
+          <div id="footer-public-notice" class="footer-public-notice" role="note" aria-label="View-only and copyright notice">
+            <p class="footer-notice-th" lang="th">เว็บไซต์ส่วนตัวเพื่อการรับชมเท่านั้น ไม่ใช้เชิงพาณิชย์ ไม่เกี่ยวกับการเงิน ลิขสิทธิ์ภาพ คลิป และผลงานเป็นของเจ้าของแต่ละราย</p>
+            <p class="footer-notice-en">Personal, non-commercial, view-only archive. All works, images and clips © their respective owners.</p>
+            <p class="footer-notice-credits">Credits (titles &amp; authors in archive data): Anime clips — Kimi no nawa · Violet Evergarden · Oshi no ko · Cosmic princess kaguya · The tunnel to summer the exit of the goodbyes. Books authors — Agatha Christie · Yukito Ayatsuji · Seishi Yokomizo · Soji Shimada · Keigo Higashino · Natsuo Kirino · Stieg Larsson · อุเก็ตสึ.</p>
+          </div>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+</body>
+</html>
